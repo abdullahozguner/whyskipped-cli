@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="76" height="76" alt="">
+  <img src="docs/logo.svg" width="76" height="76" alt="WhySkipped logo">
 </p>
 <h1 align="center">WhySkipped</h1>
 <p align="center"><strong>Know why GitHub Actions will skip your workflow before you push.</strong></p>
@@ -12,10 +12,10 @@
 </p>
 
 <p align="center">
-  <a href="#quickstart">Try it</a> · <a href="#install-from-source">Install</a> · <a href="#preview-your-changes">Examples</a> · <a href="docs/reference.md">Docs</a> · <a href="#feedback">Feedback</a>
+  <a href="#quickstart">Try it</a> · <a href="#preview-your-changes">Examples</a> · <a href="docs/reference.md">Docs</a> · <a href="#feedback">Feedback</a>
 </p>
 
-Your pull request changes only `docs/intro.md`. The required build stays **Pending**. WhySkipped checks your workflow locally and points to **`build.yml:5`**. The `paths` filter only accepts changes under `src/`.
+A docs-only pull request leaves your required build **Pending**. WhySkipped reads your local workflow and points to **`build.yml:5`**. Only `src/**` matches.
 
 <p align="center">
   <img src="docs/demo.gif" width="680" alt="A docs change skips the build at line 5. A change to src/app.ts matches, but line 15 skips deploy because the event is a pull request.">
@@ -23,7 +23,7 @@ Your pull request changes only `docs/intro.md`. The required build stays **Pendi
 
 ## Quickstart
 
-With **Node.js 22+, npm and Git**, try both changes in one command. This downloads the [v0.2.0 source archive](https://github.com/abdullahozguner/whyskipped-cli/releases/tag/v0.2.0) from GitHub into the npm cache. WhySkipped is not published to npm.
+With **Node.js 22+, npm and Git**, try the demo in a trusted directory or [clone the project](#install-from-source). This command downloads the [v0.2.0 source archive](https://github.com/abdullahozguner/whyskipped-cli/releases/tag/v0.2.0) from GitHub into the npm cache. WhySkipped is not published to npm.
 
 ```sh
 npx --yes --ignore-scripts https://github.com/abdullahozguner/whyskipped-cli/archive/refs/tags/v0.2.0.tar.gz --demo --jobs
