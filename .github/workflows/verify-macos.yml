@@ -1,0 +1,73 @@
+name: Verify macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+        node: [22, 24]
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          architecture: ${{ matrix.arch }}
+          package-manager-cache: false
+
+      - name: Verify the commit, operating system and runtime
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+          EXPECTED_NODE: ${{ matrix.node }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "$GITHUB_SHA"
+          sw_vers
+          uname -m
+          if [ "$EXPECTED_ARCH" = arm64 ]; then
+            test "$(uname -m)" = arm64
+          else
+            test "$(uname -m)" = x86_64
+          fi
+          git --version
+          npm --version
+          node -e '
+            const assert = require("node:assert/strict")
+            console.log(process.platform, process.arch, process.version)
+            assert.equal(process.platform, "darwin")
+            assert.equal(process.arch, process.env.EXPECTED_ARCH)
+            assert.equal(process.versions.node.split(".")[0], process.env.EXPECTED_NODE)
+          '
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the complete test suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test -- --test-reporter=tap | tee "$RUNNER_TEMP/whyskipped.tap"
+          grep -Eq '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/whyskipped.tap"
+          for result in fail cancelled skipped todo; do
+            grep -qx "# $result 0" "$RUNNER_TEMP/whyskipped.tap"
+          done
+      - name: Run the demo
+        run: npm run demo
+      - name: Verify README examples, Unicode, symlinks and the installed package
+        run: node .github/scripts/verify-package.mjs

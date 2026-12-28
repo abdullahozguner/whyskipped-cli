@@ -1,0 +1,40 @@
+{
+  "name": "whyskipped",
+  "version": "0.2.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Explain skipped GitHub Actions workflows and job conditions from local Git changes.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "whyskipped": "cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node cli.mjs --demo"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "files": [
+    "cli.mjs",
+    "explain.mjs",
+    "repository.mjs",
+    "jobs.mjs",
+    "patterns.mjs",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/reference.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdullahozguner/whyskipped-cli.git"
+  },
+  "homepage": "https://github.com/abdullahozguner/whyskipped-cli#readme",
+  "bugs": {
+    "url": "https://github.com/abdullahozguner/whyskipped-cli/issues"
+  }
+}
