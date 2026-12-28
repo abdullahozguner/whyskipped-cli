@@ -1,19 +1,38 @@
-# WhySkipped
+<p align="center">
+  <img src="docs/logo.svg" width="76" height="76" alt="">
+</p>
+<h1 align="center">WhySkipped</h1>
+<p align="center"><strong>Know why GitHub Actions will skip your workflow before you push.</strong></p>
 
-**Preview GitHub Actions triggers locally before you push.** WhySkipped reads your workflows and changes, then points to the YAML line that explains a match or a skip. It never runs the workflow.
+<p align="center">
+  <a href="https://github.com/abdullahozguner/whyskipped-cli/actions/workflows/verify-macos.yml"><img src="https://github.com/abdullahozguner/whyskipped-cli/actions/workflows/verify-macos.yml/badge.svg?branch=main&amp;event=workflow_dispatch" alt="Manual macOS verification on main"></a>
+  <a href="https://github.com/abdullahozguner/whyskipped-cli/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-7146c8" alt="Release v0.2.0"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-22%2B-37465c" alt="Node.js 22 or newer"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-37465c" alt="MIT license"></a>
+</p>
 
-A pull request changes only `docs/intro.md`. Your team requires the build check, but the workflow watches `src/**`. The check can stay pending. Would changing `src/app.ts` start the build? Would it also deploy?
+<p align="center">
+  <a href="#quickstart">Try it</a> · <a href="#install-from-source">Install</a> · <a href="#preview-your-changes">Examples</a> · <a href="docs/reference.md">Docs</a> · <a href="#feedback">Feedback</a>
+</p>
+
+Your pull request changes only `docs/intro.md`. The required build stays **Pending**. WhySkipped checks your workflow locally and points to **`build.yml:5`**. The `paths` filter only accepts changes under `src/`.
+
+<p align="center">
+  <img src="docs/demo.gif" width="680" alt="A docs change skips the build at line 5. A change to src/app.ts matches, but line 15 skips deploy because the event is a pull request.">
+</p>
 
 ## Quickstart
 
-You need **Node.js 22 or newer**, npm and Git. Clone the project and run the built-in example from the checkout. The demo needs no repository of your own or GitHub token.
+With **Node.js 22+, npm and Git**, try both changes in one command. This downloads the [v0.2.0 source archive](https://github.com/abdullahozguner/whyskipped-cli/releases/tag/v0.2.0) from GitHub into the npm cache. WhySkipped is not published to npm.
 
 ```sh
-git clone --branch main https://github.com/abdullahozguner/whyskipped-cli.git
-cd whyskipped-cli
-npm ci --ignore-scripts --no-audit --no-fund
-node cli.mjs --demo --jobs
+npx --yes --ignore-scripts https://github.com/abdullahozguner/whyskipped-cli/archive/refs/tags/v0.2.0.tar.gz --demo --jobs
 ```
+
+Changing `src/app.ts` makes the build match. The `test` job is eligible, but `deploy` requires a push. The demo simulates a pull request targeting `main`. It needs no repository or token and runs no workflow steps.
+
+<details>
+<summary>Read the terminal output and the two deciding lines</summary>
 
 ```text
 Changed docs/intro.md
@@ -26,17 +45,30 @@ MATCH  "build.yml":5  event and supported filters match
 Local preview only. No workflow steps ran.
 ```
 
-Line 5 explains why the docs change misses the build. The source change qualifies for testing, but line 15 limits deployment to pushes. The demo shows both cases for a pull request targeting `main`.
+The animation pairs this output with two lines from the built-in `build.yml`. Line 5 sets `paths: ["src/**"]`. Line 15 checks `if: github.event_name == 'push'`. The CLI reports the line numbers and keeps the expressions out of its output.
 
-Run from source or [install a locally packed archive](docs/reference.md#check-a-local-package). WhySkipped is not published to npm. In PowerShell, use `npm.cmd` if script execution is restricted.
+</details>
+
+## Install from source
+
+Clone the project for regular use. In PowerShell, use `npx.cmd` or `npm.cmd` if script execution is restricted.
+
+```sh
+git clone --branch main https://github.com/abdullahozguner/whyskipped-cli.git
+cd whyskipped-cli
+npm ci --ignore-scripts --no-audit --no-fund
+node cli.mjs --demo --jobs
+```
+
+After setup, previews work offline. You can also [install a locally packed archive](docs/reference.md#check-a-local-package).
 
 ## Preview your changes
 
-Switch to the **root of the project you want to check**, where `.github/workflows/` lives. Replace `/path/to/whyskipped-cli` with your checkout path. Quote paths with spaces, including on Windows.
+Run these commands from the **root of the project you want to check**, where `.github/workflows/` lives. Replace `/path/to/whyskipped-cli` with the path to your WhySkipped checkout. Keep the quotes for paths with spaces.
 
 ### Before committing
 
-Preview a branch push using the Git index. Both the workflows and the changed paths come from what you staged. Unstaged edits and `git add -N` placeholders are excluded.
+Preview a push using the Git index. WhySkipped reads both the changed paths and the workflow definitions you staged. It ignores unstaged edits and intent-to-add placeholders.
 
 ```sh
 node "/path/to/whyskipped-cli/cli.mjs" --staged --jobs
@@ -44,13 +76,13 @@ node "/path/to/whyskipped-cli/cli.mjs" --staged --jobs
 
 ### Compare commits
 
-For a push, pass the previous branch tip as the base. Use `HEAD~1` for a single new commit on an existing branch.
+For a push, pass the previous branch tip as the base. Use `HEAD~1` for one new commit on an existing branch.
 
 ```sh
 node "/path/to/whyskipped-cli/cli.mjs" push --base HEAD~1
 ```
 
-For a pull request, name the **target** branch and the activity. This example compares the merge base of `origin/main` and `HEAD` with `HEAD`. Update your local `origin/main` first if needed. WhySkipped never fetches it.
+For a pull request, name the **target** branch and activity. This compares the merge base of `origin/main` and `HEAD` with `HEAD`. Update your local `origin/main` first if needed. WhySkipped never fetches it.
 
 ```sh
 node "/path/to/whyskipped-cli/cli.mjs" pull_request --branch main --action synchronize --base origin/main --jobs
@@ -58,13 +90,13 @@ node "/path/to/whyskipped-cli/cli.mjs" pull_request --branch main --action synch
 
 ### Try a change without committing it
 
-Supply one `--file` per changed path to check the workflows on disk. Use forward slashes relative to the project root. Add `--json` for a [machine-readable report](docs/reference.md#json-and-exit-status).
+Supply one `--file` per path to check the workflows on disk. Use forward slashes relative to the project root. Add `--json` for a [machine-readable report](docs/reference.md#json-and-exit-status).
 
 ```sh
 node "/path/to/whyskipped-cli/cli.mjs" push --branch main --file src/index.ts --file README.md --json
 ```
 
-For a tag push, give the short tag name. Path filters do not apply. This checks the workflows on disk. To select a historical commit, also pass `--base REF --head refs/tags/v1.0`.
+For a tag push, supply the short tag name. Path filters do not apply. This example reads the workflows on disk. To select a historical commit, also pass `--base REF --head refs/tags/v1.0`.
 
 ```sh
 node "/path/to/whyskipped-cli/cli.mjs" push --tag v1.0 --jobs
@@ -72,7 +104,7 @@ node "/path/to/whyskipped-cli/cli.mjs" push --tag v1.0 --jobs
 
 ## Check a required workflow
 
-If your team expects `ci.yml` to run, select it by exact filename. WhySkipped reads just that workflow and exits **3** if it would be skipped.
+Select the exact filename with `--expect`. WhySkipped checks just that workflow and exits **3** if it would be skipped.
 
 ```sh
 node "/path/to/whyskipped-cli/cli.mjs" --staged --expect ci.yml
@@ -80,25 +112,28 @@ node "/path/to/whyskipped-cli/cli.mjs" --staged --expect ci.yml
 
 | Result | What to check |
 | --- | --- |
-| `MATCH` | The supported trigger filters passed. Add `--jobs` to inspect job conditions and dependencies. |
-| `SKIP` | Inspect the reported YAML line or check the commit message for a skip instruction. |
+| `MATCH` | The supported trigger filters passed. Use `--jobs` to inspect conditions and dependencies. |
+| `SKIP` | Check the reported YAML line or look for a [commit skip instruction](docs/reference.md#choose-a-snapshot). |
 | `UNKNOWN` | Supply missing context or inspect the unsupported pattern, expression or workflow. |
 
 A resolved preview exits **0** by default, including an ordinary skip. Invalid input exits **1**. An unresolved workflow or requested job exits **2**.
 
 ## Coverage and limits
 
-- Check branch, tag and path filters, ordered exclusions, pull request activity types and [commit skip instructions](docs/reference.md#choose-a-snapshot).
+- Check branches, tags, paths, ordered exclusions and pull request activity types. Only a [subset of GitHub’s patterns](docs/reference.md#trigger-filters) is supported. Path-dependent comparisons over 3,000 entries can return `UNKNOWN`.
 - Inspect selected `if` expressions and `needs` dependencies. [Job previews](docs/reference.md#job-preview) cannot predict test results, expand matrices or resolve secrets.
-- Only a [subset of GitHub's patterns](docs/reference.md#trigger-filters) is supported. Path-dependent comparisons over 3,000 entries can return `UNKNOWN`.
-- A match cannot confirm a GitHub run, branch protection rules, approvals or runner availability. See the [scan limits](docs/reference.md#boundaries).
+- A match cannot confirm an actual run, branch protection rules, approvals or runner availability. See the [scan limits](docs/reference.md#boundaries).
 
-Use a trusted checkout. After setup, previews work offline without GitHub credentials. Reports can include workflow filenames and job IDs. Normal reports omit changed paths, branch names, expressions and commit bodies. Your shell may record command arguments.
+Use a trusted checkout. Reports can include workflow filenames and job IDs. Normal reports omit changed paths, branch names, expressions and commit bodies. Your shell may record arguments. See [Security and privacy](SECURITY.md).
 
 ## Compatibility
 
-Tested with Node.js 22 and 24 on Windows x64, Ubuntu 24.04 x64 under WSL2, and [macOS on Apple Silicon and Intel](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52391662087).
+Version 0.2.0 passed 105 tests per configuration on Node.js 22 and 24 on Windows x64, Ubuntu 24.04 x64 under WSL2 and [macOS on Apple Silicon and Intel](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52396126144). The macOS badge shows the latest manual run on `main`.
 
-Run `npm test` in the WhySkipped checkout to execute the test suite. See [local verification](docs/reference.md#verify-a-local-build) for package and platform checks.
+[CLI reference](docs/reference.md) · [Local verification](docs/reference.md#verify-a-local-build) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-[CLI reference](docs/reference.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+## Feedback
+
+Did the reported line explain the skipped check? [Share feedback](https://github.com/abdullahozguner/whyskipped-cli/issues/new?template=feedback.md), [report an incorrect prediction](https://github.com/abdullahozguner/whyskipped-cli/issues/new?template=prediction.md) or [report a bug](https://github.com/abdullahozguner/whyskipped-cli/issues/new?template=bug.md).
+
+Use a small fictional workflow and invented paths. Keep real logs and credentials private. See [Contributing](CONTRIBUTING.md) for a reproducible example and [Security](SECURITY.md) for sensitive reports.

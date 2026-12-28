@@ -1,6 +1,6 @@
 # WhySkipped reference
 
-[Back to the quickstart](../README.md)
+[Quickstart](../README.md#quickstart) · [Filters](#trigger-filters) · [Jobs](#job-preview) · [JSON and exits](#json-and-exit-status) · [Limits](#boundaries) · [Verification](#verify-a-local-build)
 
 ## Choose a snapshot
 
@@ -99,7 +99,7 @@ Git commands have a 15-second timeout and a 16 MiB output limit per stream, with
 
 From the WhySkipped checkout, run the following commands separately for Node.js 22 and 24. On Windows, use `npm.cmd` if PowerShell blocks `npm`. The dependency install may need registry access.
 
-The [macOS verification run](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52391662087) covered both Node versions on Apple Silicon (macOS 26.7.3) and Intel (macOS 15.8.3). Each job checked the demo, README examples, Unicode paths, symbolic links and the installed CLI in addition to the full suite.
+The [v0.2.0 macOS verification run](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52396126144) covered both Node versions on Apple Silicon (macOS 26.7.3) and Intel (macOS 15.8.3). Each job checked the demo, README examples, Unicode paths, symbolic links and the installed CLI in addition to the full suite.
 
 ```sh
 git rev-parse HEAD
@@ -120,6 +120,8 @@ Run `npm pack --ignore-scripts` in the checkout. Inspect the archive with `tar -
 npm install --ignore-scripts --no-audit --no-fund --no-save "/path/to/whyskipped-0.2.0.tgz"
 node node_modules/whyskipped/cli.mjs --demo --jobs --json
 ```
+
+The local package includes the text documentation. View the logo, animation and community files in the [GitHub repository](https://github.com/abdullahozguner/whyskipped-cli).
 
 Check the installed command too. Use `.\node_modules\.bin\whyskipped.cmd --version` in PowerShell or `./node_modules/.bin/whyskipped --version` in a POSIX shell. Expect `0.2.0`. Add `--offline` to npm install when both the pinned YAML package and its registry metadata are cached.
 
