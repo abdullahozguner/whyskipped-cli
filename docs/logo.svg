@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">WhySkipped</title>
+  <rect width="128" height="128" rx="25" fill="#080e24"/>
+  <path d="M33 34c0 28 31 13 31 42v19m31-61c0 28-31 13-31 42" fill="none" stroke="#a476ff" stroke-width="14"/>
+  <circle cx="33" cy="34" r="17" fill="#c39fff"/>
+  <circle cx="64" cy="95" r="18" fill="#a476ff"/>
+  <circle cx="95" cy="34" r="20" fill="#fff"/>
+  <path d="m86 43 18-18" stroke="#080e24" stroke-width="8" stroke-linecap="round"/>
+</svg>

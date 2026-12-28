@@ -1,25 +1,30 @@
 # WhySkipped reference
 
-[Back to the quickstart](../README.md)
+[Quickstart](../README.md#quickstart) · [Filters](#trigger-filters) · [Jobs](#job-preview) · [JSON and exits](#json-and-exit-status) · [Limits](#boundaries) · [Verification](#verify-a-local-build)
 
 ## Choose a snapshot
 
 Run the CLI from the project root. Git modes require a repository with an existing commit. Use one input mode per invocation.
 
-| Mode | Workflow source | File list | Commit skip markers |
-| --- | --- | --- | --- |
-| `--staged` | Index | HEAD to index | Not available before committing |
-| `push --base REF` | Head commit | Direct tree comparison | Commits in base..head |
-| `pull_request --base REF` | Head commit | Merge base to head | Head commit only |
-| Manual `--file PATH` | Working directory | Each supplied path | Not evaluated |
+| Preview | What WhySkipped reads |
+| --- | --- |
+| Staged | `--staged` reads workflows from the index and compares the index with HEAD. There is no new commit message to check. |
+| Push | `push --base REF` reads workflows at the head commit, compares the base and head trees directly and checks commit messages in `base..head`. |
+| Pull request | `pull_request --base REF` reads workflows at the head commit and compares the merge base with that commit. Only the head commit message is checked. |
+| Manual | `--file PATH` reads workflows from disk and uses the paths you supply. It does not check commit messages. |
+
+### Select files and revisions
 
 - `git add --intent-to-add` only records a placeholder. The staged preview follows Git's visible commit diff. It omits new placeholders, counts staged deletions, and still reports a genuinely staged empty workflow as UNKNOWN.
 - In commit mode the head defaults to HEAD. Override it with `--head REF`. For a historical branch push also provide `--branch NAME`. Use a full ref or commit ID to disambiguate Git revisions. No automatic fetch is performed.
-- In a shallow checkout, both commit IDs can resolve even when an intervening commit is missing. If either side of the comparison reaches a root outside the shared history, WhySkipped stops with exit 1. Deepen the checkout before retrying. A shared shallow boundary is fine. Manual `--file` mode cannot check commit messages.
+- In a shallow checkout, both commit IDs can resolve even when an intervening commit is missing. If either side of the comparison reaches a root outside the shared history, WhySkipped stops with exit 1. Deepen the checkout before retrying. A shared shallow boundary is fine.
 - Branch pushes infer the current branch for a local HEAD when possible. On a detached HEAD supply `--branch NAME`. Supply the short name for `--branch`, `--tag` and `--head-branch`.
 - Use `push --tag v1.0` to check tag filters. With `--base`, choose the corresponding commit via `--head` if the tag differs from HEAD. A tag name describes the event and does not select a commit. Path filters do not apply to tag pushes.
 - Pull requests need the destination `--branch` and the activity `--action`. The source `--head-branch` supplies the optional job context. The default activities are opened, synchronize and reopened.
 - Manual paths are relative to the root and use forward slashes. Repeat `--file` for each changed path. Quote spaces, as in `--file "src/new file.ts"`. Omit drive letters, leading slashes and `./`. Omitting paths means the list is unknown. An empty Git diff is a known empty list.
+
+### Commit messages and filenames
+
 - The skip scanner recognizes the five documented bracketed instructions and a final `skip-checks: true` or `skip-checks:true` in a [Git trailer block](https://git-scm.com/docs/git-interpret-trailers) after two blank lines. Commit previews request UTF-8 from Git even when a user's log display uses a different encoding. The CLI never prints the commit message or changes the user's Git configuration.
 - Use UTF-8 workflow filenames. A manual scan stops if decoding a workflow name would change its bytes. Use `--expect` to select a known UTF-8 filename exactly.
 
@@ -99,7 +104,7 @@ Git commands have a 15-second timeout and a 16 MiB output limit per stream, with
 
 From the WhySkipped checkout, run the following commands separately for Node.js 22 and 24. On Windows, use `npm.cmd` if PowerShell blocks `npm`. The dependency install may need registry access.
 
-The [macOS verification run](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52391662087) covered both Node versions on Apple Silicon (macOS 26.7.3) and Intel (macOS 15.8.3). Each job checked the demo, README examples, Unicode paths, symbolic links and the installed CLI in addition to the full suite.
+The [v0.2.0 macOS verification run](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52396126144) covered both Node versions on Apple Silicon (macOS 26.7.3) and Intel (macOS 15.8.3). Each job checked the demo, README examples, Unicode paths, symbolic links and the installed CLI in addition to the full suite.
 
 ```sh
 git rev-parse HEAD
@@ -120,6 +125,8 @@ Run `npm pack --ignore-scripts` in the checkout. Inspect the archive with `tar -
 npm install --ignore-scripts --no-audit --no-fund --no-save "/path/to/whyskipped-0.2.0.tgz"
 node node_modules/whyskipped/cli.mjs --demo --jobs --json
 ```
+
+The local package includes the text documentation. View the logo, animation and community files in the [GitHub repository](https://github.com/abdullahozguner/whyskipped-cli).
 
 Check the installed command too. Use `.\node_modules\.bin\whyskipped.cmd --version` in PowerShell or `./node_modules/.bin/whyskipped --version` in a POSIX shell. Expect `0.2.0`. Add `--offline` to npm install when both the pinned YAML package and its registry metadata are cached.
 
