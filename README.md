@@ -97,7 +97,7 @@ Use a trusted checkout. After setup, previews work offline without GitHub creden
 
 ## Compatibility
 
-Tested with Node.js 22 and 24 on native Windows x64 and Ubuntu 24.04 x64 under WSL2. **Native macOS is unverified** on both Apple Silicon and Intel.
+Tested with Node.js 22 and 24 on Windows x64, Ubuntu 24.04 x64 under WSL2, and [macOS on Apple Silicon and Intel](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52391662087).
 
 Run `npm test` in the WhySkipped checkout to execute the test suite. See [local verification](docs/reference.md#verify-a-local-build) for package and platform checks.
 

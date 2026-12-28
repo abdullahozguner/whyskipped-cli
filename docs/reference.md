@@ -97,7 +97,9 @@ Git commands have a 15-second timeout and a 16 MiB output limit per stream, with
 
 ## Verify a local build
 
-From the WhySkipped checkout, run the following commands separately for Node.js 22 and 24. On Windows, use `npm.cmd` if PowerShell blocks `npm`. The dependency install may need registry access. Native macOS is unverified.
+From the WhySkipped checkout, run the following commands separately for Node.js 22 and 24. On Windows, use `npm.cmd` if PowerShell blocks `npm`. The dependency install may need registry access.
+
+The [macOS verification run](https://github.com/abdullahozguner/whyskipped-cli/actions/runs/52391662087) covered both Node versions on Apple Silicon (macOS 26.7.3) and Intel (macOS 15.8.3). Each job checked the demo, README examples, Unicode paths, symbolic links and the installed CLI in addition to the full suite.
 
 ```sh
 git rev-parse HEAD
