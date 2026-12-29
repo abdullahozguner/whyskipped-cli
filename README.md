@@ -2,7 +2,7 @@
   <img src="docs/logo.svg" width="76" height="76" alt="WhySkipped logo">
 </p>
 <h1 align="center">WhySkipped</h1>
-<p align="center"><strong>Know why GitHub Actions will skip your workflow before you push.</strong></p>
+<p align="center"><strong>See which GitHub Actions workflows and jobs could be skipped before you push.</strong></p>
 
 <p align="center">
   <a href="https://github.com/abdullahozguner/whyskipped-cli/actions/workflows/verify-macos.yml"><img src="https://github.com/abdullahozguner/whyskipped-cli/actions/workflows/verify-macos.yml/badge.svg?branch=main&amp;event=workflow_dispatch" alt="Manual macOS verification on main"></a>
@@ -12,10 +12,10 @@
 </p>
 
 <p align="center">
-  <a href="#quickstart">Try it</a> · <a href="#preview-your-changes">Examples</a> · <a href="docs/reference.md">Docs</a> · <a href="#feedback">Feedback</a>
+  <a href="#quickstart">Try the demo</a> · <a href="#preview-your-changes">Examples</a> · <a href="docs/reference.md">Docs</a> · <a href="#feedback">Feedback</a>
 </p>
 
-A docs-only pull request leaves your required build **Pending**. WhySkipped reads your local workflow and points to **`build.yml:5`**. Only `src/**` matches.
+A docs-only pull request can leave a required build **Pending**. WhySkipped reads your local workflow and points to **`build.yml:5`**. Only `src/**` matches.
 
 <p align="center">
   <img src="docs/demo.gif" width="680" alt="A docs change skips the build at line 5. A change to src/app.ts matches, but line 15 skips deploy because the event is a pull request.">
@@ -48,6 +48,16 @@ Local preview only. No workflow steps ran.
 The animation pairs this output with two lines from the built-in `build.yml`. Line 5 sets `paths: ["src/**"]`. Line 15 checks `if: github.event_name == 'push'`. The CLI reports the line numbers and keeps the expressions out of its output.
 
 </details>
+
+### Try it in your repository
+
+From the root of a trusted Git repository, **preview a push** using staged changes and staged workflow definitions. No token or global install is needed.
+
+```sh
+npx --yes --ignore-scripts https://github.com/abdullahozguner/whyskipped-cli/archive/refs/tags/v0.2.0.tar.gz --staged --jobs
+```
+
+`SKIP` identifies a blocking rule. `MATCH` means the supported trigger filters pass. `UNKNOWN` means the preview could not decide. GitHub still determines the actual run.
 
 ## Install from source
 
